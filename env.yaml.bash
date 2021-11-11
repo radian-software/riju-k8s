@@ -12,4 +12,7 @@ fi
 cat <<EOF > env.yaml
 db:
   root_password: "$(pwgen -s 32 1)"
+  language_config_manager_password: "$(pwgen -s 32 1)"
+  developer_dashboard_password: "$(pwgen -s 32 1)"
+  job_manager_password: "$(pwgen -s 32 1)"
 EOF

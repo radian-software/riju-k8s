@@ -1,0 +1,9 @@
+BEGIN TRANSACTION;
+
+DROP TABLE IF EXISTS dev_user;
+DROP TABLE IF EXISTS lang_config;
+DROP TABLE IF EXISTS artifact_dependency;
+DROP TABLE IF EXISTS artifact;
+DROP TYPE IF EXISTS artifact_type;
+
+COMMIT;

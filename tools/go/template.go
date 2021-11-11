@@ -51,7 +51,7 @@ func mainInternal() error {
 			return fs.SkipDir
 		}
 		dir := filepath.Dir(path)
-		if filepath.Base(dir) == "tmpl" && strings.HasSuffix(d.Name(), ".in.yaml") {
+		if filepath.Base(dir) == "tmpl" && strings.Contains(d.Name(), ".in.") {
 			fmt.Fprintf(os.Stderr, "template_secrets.go: processing %s\n", path)
 			input, err := os.ReadFile(path)
 			if err != nil {
@@ -66,7 +66,7 @@ func mainInternal() error {
 				return err
 			}
 			if err := os.WriteFile(
-				filepath.Join(filepath.Dir(dir), strings.ReplaceAll(d.Name(), ".in.yaml", ".out.yaml")),
+				filepath.Join(filepath.Dir(dir), strings.ReplaceAll(d.Name(), ".in.", ".out.")),
 				output.Bytes(), 0644,
 			); err != nil {
 				return err
@@ -81,7 +81,7 @@ func mainInternal() error {
 
 func main() {
 	if err := mainInternal(); err != nil {
-		fmt.Fprintf(os.Stderr, "template_secrets.go: %s\n", err.Error())
+		fmt.Fprintf(os.Stderr, "template.go: %s\n", err.Error())
 		os.Exit(1)
 	}
 }
