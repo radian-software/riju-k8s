@@ -1,0 +1,52 @@
+kind: Service
+apiVersion: v1
+metadata:
+  namespace: db
+  name: db
+spec:
+  selector:
+    app: db
+  ports:
+    - port: 5432
+      name: postgres
+---
+kind: StatefulSet
+apiVersion: apps/v1
+metadata:
+  namespace: db
+  name: db
+spec:
+  selector:
+    matchLabels:
+      app: db
+  serviceName: db
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: db
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:14.0
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: creds
+                  key: DB_ROOT_PASSWORD
+          volumeMounts:
+            - mountPath: /var/lib/postgresql/data
+              name: db
+          ports:
+            - containerPort: 5432
+  volumeClaimTemplates:
+    - metadata:
+        name: db
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: manual
+        resources:
+          requests:
+            storage: 1Gi
