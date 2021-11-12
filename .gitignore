@@ -1,3 +1,4 @@
+*.out.*
+.terraform
 bin
 env.yaml
-*.out.*

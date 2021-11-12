@@ -10,6 +10,15 @@ if [[ -f env.yaml ]]; then
 fi
 
 cat <<EOF > env.yaml
+aws:
+  region: us-east-1
+  s3:
+    terraform_bucket_name: "riju-tf-$(pwgen -s 8 1)"
+    web_frontend_bucket_name: "riju-web-frontend-$(pwgen -s 8 1)"
+    dev_frontend_bucket_name: "riju-dev-frontend-$(pwgen -s 8 1)"
+dns:
+  web_domain: "example.com"      # change this
+  dev_domain: "dev.example.com"  # change this
 db:
   root_password: "$(pwgen -s 32 1)"
   language_config_manager_password: "$(pwgen -s 32 1)"
