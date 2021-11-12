@@ -1,4 +1,14 @@
+terraform {
+  required_providers {
+    aws = {
+      configuration_aliases = [aws.ue1]
+    }
+  }
+}
+
 resource "aws_acm_certificate" "main" {
+  provider = aws.ue1
+
   domain_name               = var.domain_name
   subject_alternative_names = ["*.${var.domain_name}"]
   validation_method         = "DNS"
@@ -9,6 +19,8 @@ resource "aws_acm_certificate" "main" {
 }
 
 resource "aws_acm_certificate_validation" "main" {
+  provider = aws.ue1
+
   certificate_arn = aws_acm_certificate.main.arn
 }
 

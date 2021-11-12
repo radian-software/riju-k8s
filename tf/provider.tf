@@ -12,3 +12,13 @@ provider "aws" {
     tags = local.tags
   }
 }
+
+provider "aws" {
+  alias = "ue1"
+
+  region = "us-east-1"
+
+  default_tags {
+    tags = local.tags
+  }
+}
