@@ -1,7 +1,7 @@
 syntax = "proto3";
 package language_config_manager;
 
-option go_package = "github.com/raxod502/riju/proto/out/go/language_config_manager";
+option go_package = "./language_config_manager";
 
 import "google/protobuf/struct.proto";
 
@@ -27,7 +27,7 @@ message Res_ListActiveConfigs {
 
 message Req_GetConfig {
   string lang_id = 1;
-  optional int32 revision = 2 [default = -1];
+  int32 revision = 2; // -1 for latest
 }
 
 message Res_GetConfig {
@@ -41,7 +41,7 @@ message Req_CreateConfig {
   .google.protobuf.Struct json = 1;
   string server_agent = 2;
   string image = 3;
-  optional bool promote = 4 [default = false];
+  bool promote = 4;
 }
 
 message Res_CreateConfig {

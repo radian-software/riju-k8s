@@ -16,10 +16,16 @@ RUN cd /tmp && \
     ./aws/install -i /opt/aws-cli -b /usr/bin && \
     rm -rf *
 
+FROM golang:1.17-bullseye AS protobuf
+
+RUN go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.26
+RUN go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.1
+
 FROM ubuntu:20.04
 
-RUN apt-get update && \
-    apt-get install -y sudo && \
+RUN export DEBIAN_FRONTEND=noninteractive && \
+    apt-get update && \
+    apt-get install -y golang make protobuf-compiler sudo && \
     rm -rf /var/lib/apt/lists/*
 
 COPY --from=aws-cli /opt/aws-cli /opt/aws-cli
@@ -28,4 +34,5 @@ COPY --from=docker /usr/local/bin/docker /usr/bin/
 COPY --from=k3d /bin/k3d /usr/bin/
 COPY --from=kubectl /opt/bitnami/kubectl/bin/kubectl /usr/bin/
 COPY --from=migrate /usr/bin/migrate /usr/bin/
+COPY --from=protobuf /go/bin/protoc-gen-go /go/bin/protoc-gen-go-grpc /usr/bin/
 COPY --from=terraform /bin/terraform /usr/bin/
