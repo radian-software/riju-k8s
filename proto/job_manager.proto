@@ -1,0 +1,99 @@
+syntax = "proto3";
+package job_manager;
+
+option go_package = "./job_manager";
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+service JobManager {
+  rpc GetJobs (Req_GetJobs) returns (Res_GetJobs) {}
+  rpc CreateJobs (Req_CreateJobs) returns (Res_CreateJobs) {}
+}
+
+enum JobType {
+  UNSPECIFIED = 0;
+  LANG_DEB = 1;
+  SHARED_DEB = 2;
+  LANG_IMAGE = 3;
+  LANG_TEST = 4;
+}
+
+enum DebType {
+  LANG = 0;
+  SHARED = 1;
+}
+
+message Label {
+  string value = 1;
+  bool raw = 2;
+}
+
+message JobDetail {
+  oneof detail {
+    message LangImage {
+      string lang_config_id = 2;
+      string lang_base_image_id = 3;
+      string lang_deb_id = 4;
+      repeated string shared_deb_id = 5;
+    }
+    LangImage lang_image = 1;
+
+    message Deb {
+      string lang_config_id = 2;
+      string packaging_image_id = 3;
+      DebType type = 4;
+    }
+    Deb deb = 2;
+
+    message LangTest {
+      string lang_image_id = 1;
+      string lang_config_id = 2;
+      string agent_binary_id = 3;
+    }
+    LangTest lang_test = 3;
+  }
+}
+
+message GetJob {
+  string id = 1;
+  JobType type = 2;
+  .google.protobuf.Timestamp create_ts = 3;
+  map<string, Label> labels = 4;
+  string author_id = 5;
+  string target_artifact_id = 6;
+  .google.protobuf.Timestamp start_ts = 7;
+  .google.protobuf.Timestamp end_ts = 8;
+  string worker_id = 9;
+  bool success = 10;
+  string log_registry_path = 11;
+
+  JobDetail detail = 12;
+}
+
+message Req_GetJobs {
+  JobType type = 1;
+  repeated string id = 2;
+  repeated string author_id = 3;
+}
+
+message Res_GetJobs {
+  map<string, GetJob> jobs = 1;
+}
+
+message CreateJob {
+  string id = 1;
+  JobType type = 2;
+  map<string, Label> labels = 3;
+  string author_id = 4;
+  string target_artifact_id = 5;
+  bool debugging_allowed = 6;
+
+  JobDetail detail = 7;
+}
+
+message ModifyJob {
+  string id = 1;
+  map<string, Label> labels = 2;
+  bool debugging_allowed = 3;
+}

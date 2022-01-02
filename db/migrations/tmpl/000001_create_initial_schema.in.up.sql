@@ -5,20 +5,24 @@ BEGIN TRANSACTION;
 CREATE TYPE artifact_type AS ENUM (
   'lang_config',
   'packaging_image',
-  'runtime_image',
+  'lang_base_image',
   'lang_image',
   'agent_binary',
   'lang_deb',
-  'shared_deb'
+  'shared_deb',
+  'lang_test'
 );
 
 CREATE TABLE artifact(
   uid SERIAL PRIMARY KEY,
   external_id TEXT NOT NULL,
+  parent_job_id TEXT,
   author_id TEXT NOT NULL,
   artifact_type artifact_type NOT NULL,
   registry_path TEXT,
   json JSONB,
+  json_hash TEXT,
+  debugging_used BOOL NOT NULL,
   create_ts TIMESTAMP NOT NULL,
   update_ts TIMESTAMP NOT NULL
 );
@@ -46,7 +50,8 @@ CREATE USER artifact_manager WITH PASSWORD '{{ .db.artifact_manager_password }}'
 CREATE TYPE job_type AS ENUM (
   'lang_deb',
   'shared_deb',
-  'lang_image'
+  'lang_image',
+  'lang_test'
 );
 
 CREATE TABLE job(
@@ -56,15 +61,18 @@ CREATE TABLE job(
   job_type job_type NOT NULL,
   lang_config_id TEXT,
   packaging_image_id TEXT,
-  base_image_id TEXT,
+  lang_base_image_id TEXT,
   lang_deb_id TEXT,
   shared_deb_id ARRAY(TEXT),
   target_artifact_id TEXT,
   create_ts TIMESTAMP NOT NULL,
+  scheduling_start_ts TIMESTAMP,
   start_ts TIMESTAMP,
   end_ts TIMESTAMP,
   success BOOL,
-  worker_id TEXT
+  worker_id TEXT,
+  log_registry_path TEXT,
+  debugging_allowed BOOL,
 );
 
 CREATE TABLE job_label(
@@ -73,8 +81,7 @@ CREATE TABLE job_label(
   label_key TEXT NOT NULL,
   label_value TEXT NOT NULL,
   label_raw BOOL NOT NULL,
-  create_ts TIMESTAMP NOT NULL,
-  update_ts TIMESTAMP NOT NULL
+  create_ts TIMESTAMP NOT NULL
 );
 
 CREATE USER job_manager WITH PASSWORD '{{ .db.job_manager_password }}';
@@ -87,6 +94,14 @@ CREATE TABLE developer(
   github_username TEXT NOT NULL,
   github_email TEXT NOT NULL,
   access_token TEXT,
+  quota_job_max_length INT,
+  quota_job_max_time_per_day INT,
+  quota_job_concurrency INT,
+  quota_job_count INT,
+  quota_job_total_cpu_alloc INT,
+  quota_job_total_mem_alloc INT,
+  quota_job_total_fd_alloc INT,
+  quota_usage_job_max_time_per_day INT,
   create_ts TIMESTAMP NOT NULL
 );
 
@@ -96,6 +111,17 @@ CREATE TABLE login_session(
   secret TEXT NOT NULL,
   create_ts TIMESTAMP NOT NULL,
   expires_ts TIMESTAMP NOT NULL
+);
+
+CREATE TABLE developer_language_config(
+  uid SERIAL PRIMARY KEY,
+  external_id TEXT NOT NULL,
+  author INT NOT NULL REFERENCES developer (uid),
+  lang TEXT NOT NULL,
+  lang_image_id TEXT NOT NULL,
+  lang_config_id TEXT NOT NULL,
+  agent_binary_id TEXT NOT NULL,
+  create_ts TIMESTAMP NOT NULL
 );
 
 CREATE USER developer_server WITH PASSWORD '{{ .db.developer_server_password }}';
@@ -136,7 +162,7 @@ CREATE TABLE language_config(
   uid SERIAL PRIMARY KEY,
   lang TEXT NOT NULL,
   lang_image_id TEXT NOT NULL,
-  lang_config JSONB NOT NULL,
+  lang_config_id TEXT NOT NULL,
   agent_binary_id TEXT NOT NULL,
   revision INT NOT NULL,
   create_ts TIMESTAMP NOT NULL

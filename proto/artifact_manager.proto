@@ -1,0 +1,141 @@
+syntax = "proto3";
+package artifact_manager;
+
+option go_package = "./artifact_manager";
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+service ArtifactManager {
+  rpc GetArtifacts (Req_GetArtifacts) returns (Res_GetArtifacts) {}
+  rpc CreateArtifacts (Req_CreateArtifacts) returns (Res_CreateArtifacts) {}
+  rpc ModifyArtifacts (Req_ModifyArtifacts) returns (Res_ModifyArtifacts) {}
+}
+
+enum ArtifactType {
+  UNSPECIFIED = 0;
+  LANG_CONFIG = 1;
+  PACKAGING_IMAGE = 2;
+  LANG_BASE_IMAGE = 3;
+  LANG_IMAGE = 4;
+  AGENT_BINARY = 5;
+  LANG_DEB = 6;
+  SHARED_DEB = 7;
+  LANG_TEST = 8;
+}
+
+enum DebType {
+  LANG = 0;
+  SHARED = 1;
+}
+
+message Label {
+  string value = 1;
+  bool raw = 2;
+}
+
+message ArtifactDetail {
+  oneof detail {
+    message LangConfig {
+      .google.protobuf.Struct content = 1;
+      string author_id = 2;
+      string hash = 3; // optional for Create
+    }
+    LangConfig lang_config = 1;
+
+    message PackagingImage {
+      string registry_path = 1;
+    }
+    PackagingImage packaging_image = 2;
+
+    message LangBaseImage {
+      string registry_path = 1;
+    }
+    LangBaseImage lang_base_image = 3;
+
+    message LangImage {
+      string registry_path = 1;
+      string lang_config_id = 2;
+      string lang_base_image_id = 3;
+      string lang_deb_id = 4;
+      repeated string shared_deb_id = 5;
+      string author_id = 6;
+      string parent_job_id = 7;
+    }
+    LangImage lang_image = 4;
+
+    message AgentBinary {
+      string registry_path = 1;
+    }
+    AgentBinary agent_binary = 5;
+
+    message Deb {
+      string registry_path = 1;
+      string lang_config_id = 2;
+      string packaging_image_id = 3;
+      string author_id = 4;
+      string parent_job_id = 5;
+      DebType type = 6;
+    }
+    Deb deb = 6;
+
+    message LangTest {
+      string author_id = 1;
+      string parent_job_id = 2;
+      string lang_image_id = 3;
+      string lang_config_id = 4;
+      string agent_binary_id = 5;
+    }
+    LangTest lang_test = 7;
+  }
+}
+
+message GetArtifact {
+  string id = 1;
+  ArtifactType type = 2;
+  .google.protobuf.Timestamp create_ts = 3;
+  map<string, Label> labels = 4;
+  bool as_dependency = 5;
+  bool as_dependent = 6;
+
+  ArtifactDetail detail = 7;
+}
+
+message Req_GetArtifacts {
+  ArtifactType type = 1;
+  repeated string id = 2;
+  repeated string author_id = 3;
+  repeated string lang_config_hash = 4;
+  bool include_dependencies = 5;
+  bool include_dependents = 6;
+}
+
+message Res_GetArtifacts {
+  map<string, GetArtifact> artifacts = 1;
+}
+
+message CreateArtifact {
+  string id = 1;
+  ArtifactType type = 2;
+  map<string, Label> labels = 3;
+  bool debugging_enabled = 4;
+
+  ArtifactDetail detail = 5;
+}
+
+message Req_CreateArtifacts {
+  repeated CreateArtifact artifacts = 1;
+}
+
+message Res_CreateArtifacts {}
+
+message ModifyArtifact {
+  string id = 1;
+  map<string, Label> labels = 2;
+}
+
+message Req_ModifyArtifacts {
+  repeated ModifyArtifact artifacts = 1;
+}
+
+message Res_ModifyArtifacts {}

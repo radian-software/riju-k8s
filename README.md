@@ -76,5 +76,157 @@ requests will be routed through the system.
 
 * Language Config Manager
 * Session Manager
-* Admin Server
+* Artifact Manager
+* Developer Dashboard
 * Job Manager
+
+## REST API
+
+### List languages
+
+```
+GET /v1/language-configs
+
+HTTP 200
+[
+  {
+    "id": "python",
+    "name": "Python",
+    "revision": 5
+  },
+  ...
+]
+```
+
+### Get language configuration
+
+```
+GET /v1/language-config?lang=python[&revision=5]
+
+HTTP 200
+{
+  "isAlias": false,
+  "config": {
+    "id": "python",
+    "name": "Python",
+    "repl": "python3 -u",
+    ...
+  },
+  "revision": 5
+}
+```
+
+Or if non-canonical language ID is passed:
+
+```
+GET /v1/language-config?lang=py
+
+HTTP 301
+{
+  "isAlias": true,
+  "canonicalForm": "python"
+}
+```
+
+Or if nonexistent language is requested:
+
+```
+GET /v1/language-config?lang=foo
+
+HTTP 404
+{
+  "error": "no such language: foo"
+}
+```
+
+### Create session
+
+```
+POST /v1/session?lang=python
+
+HTTP 201
+{
+  "id": "4b3f57cc842c4afaa45d5d6ebc667c82"
+}
+```
+
+### Connect to session
+
+```
+GET /v1/session?id=4b3f57cc842c4afaa45d5d6ebc667c82
+
+HTTP 101
+{ ... }
+```
+
+### Close session explicitly
+
+```
+DELETE /v1/session?id=4b3f57cc842c4afaa45d5d6ebc667c82
+
+HTTP 200
+{}
+```
+
+### Authenticate user with OAuth
+
+```
+POST /v1/dev/login?code=xxx
+
+HTTP 200
+Set-Cookie: riju-session-token=xyz
+{}
+```
+
+Auth token can be passed as either cookie or Authorization header.
+
+### Invalidate session token
+
+```
+POST /v1/dev/logout
+Authorization: Bearer xyz
+
+HTTP 200
+Set-Cookie: riju-session-token=; expires
+{}
+```
+
+### Invalidate all session tokens
+
+```
+POST /v1/dev/logout-all
+Authorization: Bearer xyz
+
+HTTP 200
+Set-Cookie: riju-session-token=; expires
+{}
+```
+
+### Get auth token for Docker pushes
+
+```
+GET /v1/dev/admin/docker/token
+Authorization: Bearer xyz
+
+HTTP 200
+{
+  "token": "abc"
+}
+```
+
+### Push Docker image
+
+```
+docker login api.riju.codes/v1/dev/admin/docker --username=_ --password-stdin <<< abc
+docker push api.riju.codes/v1/dev/admin/docker/riju:446df5ab778741f8b66ab26f677c41dd
+```
+
+### Register Docker image
+
+```
+PUT /v1/dev/admin/docker/image?name=runtime&id=446df5ab778741f8b66ab26f677c41dd
+Authorization: Bearer xyz
+
+HTTP 204
+{}
+```

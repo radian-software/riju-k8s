@@ -10,6 +10,7 @@ DROP TYPE IF EXISTS execution_log_event_type;
 DROP TABLE IF EXISTS execution_session;
 
 DROP USER IF EXISTS developer_server;
+DROP TABLE IF EXISTS developer_language_config;
 DROP TABLE IF EXISTS login_session;
 DROP TABLE IF EXISTS developer;
 
