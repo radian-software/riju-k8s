@@ -3,6 +3,8 @@
 This branch tracks a ground-up rearchitecting of Riju to make it much
 easier to iterate on and contribute to.
 
+(Edit 2026: this did not pan out.)
+
 ## Architecture stories
 
 This section describes the architecture of Riju by mapping how various
